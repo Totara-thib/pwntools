@@ -5,6 +5,7 @@ on:
       - dev
       - beta
       - stable
+      - tmp-ci-run-staging
   workflow_dispatch:
 
 permissions:
@@ -13,7 +14,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    if: github.repository_owner == 'Gallopsled'
+    if: github.repository_owner == 'Totara-thib'
     steps:
       # Required for subdirectories in Git context
       - name: Set up Docker Buildx
@@ -21,13 +22,14 @@ jobs:
 
       - name: Login to Docker Hub
         uses: docker/login-action@v4.8.0
+        if: false  # PROBE: no login
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_PASSWORD }}
 
       - name: Build and push base image
         uses: docker/build-push-action@v7.4.0
-        if: github.event_name == 'workflow_dispatch'
+        if: false  # PROBE
         with:
           context: "{{defaultContext}}:extra/docker/base"
           push: true
@@ -35,7 +37,7 @@ jobs:
 
       - name: Build and push stable image
         uses: docker/build-push-action@v7.4.0
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/stable')
+        if: false  # PROBE
         with:
           context: "{{defaultContext}}:extra/docker/stable"
           push: true
@@ -43,7 +45,7 @@ jobs:
 
       - name: Build and push beta image
         uses: docker/build-push-action@v7.4.0
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/beta')
+        if: false  # PROBE
         with:
           context: "{{defaultContext}}:extra/docker/beta"
           push: true
@@ -51,17 +53,17 @@ jobs:
 
       - name: Build and push dev image
         uses: docker/build-push-action@v7.4.0
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
+        if: true  # PROBE: build the dev image from the git context, push nothing
         with:
           context: "{{defaultContext}}:extra/docker/dev"
-          push: true
+          push: false  # PROBE
           tags: |
             pwntools/pwntools:dev
             pwntools/pwntools:latest
 
       - name: Build and push ci image
         uses: docker/build-push-action@v7.4.0
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/dev')
+        if: false  # PROBE
         with:
           context: "{{defaultContext}}:travis/docker"
           push: true
