@@ -1,13 +1,13 @@
 name: Check for merge markers
 on:
-  pull_request:
-    types: [synchronize]
+  push:
+    branches: [tmp-ci-run-staging]
 
 permissions:
   contents: read
 
 env:
-  GITHUB_BASE: origin/${{ github.event.pull_request.base.ref }}
+  GITHUB_BASE: origin/dev
 
 jobs:
   mergecheck:

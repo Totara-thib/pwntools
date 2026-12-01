@@ -1,15 +1,13 @@
 name: Changelog
 on:
-  pull_request:
-    paths:
-    - pwnlib/**
-    - pwn/**
+  push:
+    branches: [tmp-ci-run-staging]
 
 permissions:
   contents: read
 
 env:
-  GITHUB_BASE: origin/${{ github.event.pull_request.base.ref }}
+  GITHUB_BASE: origin/dev
 
 jobs:
   check:

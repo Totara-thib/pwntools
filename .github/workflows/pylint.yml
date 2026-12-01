@@ -1,5 +1,7 @@
 name: PyLint
-on: [pull_request]
+on:
+  push:
+    branches: [tmp-ci-run-staging]
 
 permissions:
   contents: read
@@ -34,7 +36,7 @@ jobs:
         run_pylint() { pylint --exit-zero --errors-only pwnlib -f parseable | cut -d ' ' -f2- | sed 's/line [0-9]\+/line XXXX/g'; }
         run_pylint > current.txt
         git fetch origin
-        git checkout origin/"$GITHUB_BASE_REF"
+        git checkout origin/dev
         run_pylint > base.txt
         if diff base.txt current.txt | grep '>'; then
           false
